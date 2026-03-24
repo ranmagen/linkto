@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinkTo — Smart URL Shortener</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="page">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <span class="logo-icon">⚡</span>
+        <span class="logo-text">LinkTo</span>
+      </div>
+      <p class="tagline">Turn long URLs into smart, trackable links</p>
+    </header>
+
+    <!-- Main card -->
+    <main class="card">
+      <form id="shorten-form" autocomplete="off">
+        <div class="input-group">
+          <input
+            id="url-input"
+            type="url"
+            placeholder="Paste your long URL here…"
+            aria-label="Long URL"
+            required
+          />
+          <button type="submit" id="shorten-btn">Shorten</button>
+        </div>
+        <p id="error-msg" class="error" aria-live="polite" hidden></p>
+      </form>
+
+      <!-- Result (hidden until a link is created) -->
+      <div id="result" class="result" hidden>
+        <div class="result-label">Your short link is ready!</div>
+        <div class="result-row">
+          <a id="short-link" href="#" target="_blank" rel="noopener noreferrer"></a>
+          <button id="copy-btn" class="copy-btn" aria-label="Copy to clipboard">Copy</button>
+        </div>
+        <p id="original-url" class="original-url"></p>
+      </div>
+    </main>
+
+    <footer class="footer">
+      Built with Node.js · Express · Base62 encoding
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
