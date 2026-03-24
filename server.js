@@ -7,29 +7,34 @@ const apiRouter = require('./src/routes/api');
 const redirectRouter = require('./src/routes/redirect');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
 
 // ── Middleware ────────────────────────────────────────────────────────────────
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// ── Routes ────────────────────────────────────────────────────────────────────
-// API: POST /api/shorten
-app.use('/api', apiRouter);
+// Lazy DB connection — runs once on cold start, reused on warm invocations.
+// Required for serverless environments (Vercel) where app.listen() is not called.
+let dbReady = false;
+app.use(async (req, res, next) => {
+  if (!dbReady) {
+    await db.connect();
+    dbReady = true;
+  }
+  next();
+});
 
-// Redirect: GET /:shortId  (must come after /api to avoid conflicts)
+// ── Routes ────────────────────────────────────────────────────────────────────
+app.use('/api', apiRouter);
 app.use('/', redirectRouter);
 
-// ── Start ─────────────────────────────────────────────────────────────────────
-async function start() {
-  await db.connect();
+// ── Export for Vercel (serverless handler) ────────────────────────────────────
+module.exports = app;
+
+// ── Local dev: start HTTP server when run directly ────────────────────────────
+if (require.main === module) {
+  const PORT = process.env.PORT || 3000;
   app.listen(PORT, () => {
     console.log(`linkto running at ${process.env.BASE_URL || `http://localhost:${PORT}`}`);
     console.log(`DB adapter: ${process.env.DB_ADAPTER || 'json'}`);
   });
 }
-
-start().catch((err) => {
-  console.error('Failed to start server:', err);
-  process.exit(1);
-});

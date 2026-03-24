@@ -1,11 +1,17 @@
 /**
  * DB adapter selector.
- * Set DB_ADAPTER=mongo in .env for production (MongoDB/Mongoose).
- * Set DB_ADAPTER=json  in .env for local dev (flat JSON file, no DB needed).
+ *   DB_ADAPTER=kv    → Vercel KV (Redis) — production on Vercel
+ *   DB_ADAPTER=mongo → MongoDB/Mongoose   — self-hosted / Atlas
+ *   (default)        → JSON file          — local dev, zero config
  */
 
-const adapter = process.env.DB_ADAPTER === 'mongo'
-  ? require('./mongoAdapter')
-  : require('./jsonAdapter');
+let adapter;
+if (process.env.DB_ADAPTER === 'kv') {
+  adapter = require('./kvAdapter');
+} else if (process.env.DB_ADAPTER === 'mongo') {
+  adapter = require('./mongoAdapter');
+} else {
+  adapter = require('./jsonAdapter');
+}
 
 module.exports = adapter;
